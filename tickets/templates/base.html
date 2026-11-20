@@ -1,27 +1,95 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}IT Helpdesk{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-    <header>
-        <h1>IT Helpdesk</h1>
+    <div class="app-layout">
 
-        <nav>
-            <a href="/">Home</a>
-        </nav>
-    </header>
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">IT</div>
+                <span>Helpdesk</span>
+            </div>
 
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
+            <nav class="sidebar-nav">
+                <p class="nav-label">MAIN MENU</p>
 
-    <footer>
-        <p>IT Helpdesk System</p>
-    </footer>
+                <a href="{% url 'home' %}" class="nav-link">
+                    <span>⌂</span> Dashboard
+                </a>
+
+                <a href="{% url 'ticket_list' %}" class="nav-link">
+                    <span>▤</span> Tickets
+                </a>
+
+                <a href="{% url 'ticket_create' %}" class="nav-link">
+                    <span>＋</span> Create Request
+                </a>
+
+                <p class="nav-label">SYSTEM</p>
+
+                {% if request.user.is_staff %}
+                    <a href="/admin/" class="nav-link">
+                        <span>⚙</span> Administration
+                    </a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </span>
+
+                <div class="user-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>{{ request.user.get_role_display|default:"User" }}</small>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+
+            <header class="topbar">
+                <span>IT Support Management System</span>
+
+                {% if request.user.is_authenticated %}
+                    <span class="topbar-user">
+                        {{ request.user.username }}
+                    </span>
+                {% endif %}
+            </header>
+
+            <main class="main-content">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </main>
+
+            <footer class="footer">
+                IT Helpdesk System © 2026
+            </footer>
+
+        </div>
+
+    </div>
+
 </body>
 </html>

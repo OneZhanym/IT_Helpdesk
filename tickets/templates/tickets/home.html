@@ -1,28 +1,179 @@
+
 {% extends "base.html" %}
 
 {% block title %}Dashboard | IT Helpdesk{% endblock %}
 
 {% block content %}
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+</head>
+<div class="container py-4">
 
-<h2>{{ title }}</h2>
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">{{ title|default:"Dashboard" }}</h1>
+            <p class="text-muted mb-0">
+                {{ description|default:"Welcome to IT Helpdesk system." }}
+            </p>
+        </div>
 
-<p>{{ description}}</p>
+        <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+            + Create a Request
+        </a>
+    </div>
 
-<button>Create a Request</button>
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
 
-<section>
-    <h2>My Tickets</h2>
-    
-    {% if tickets_count > 0 %}
-        <p>You have {{ tickets_count }} tickets.</p>
-    {% else %}
-        <p>You have no tickets.</p>
-    {% endif %}
-</section>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">My Tickets</h6>
+                    <h2 class="fw-bold">{{ tickets_count|default:0 }}</h2>
+                    <p class="text-muted mb-0">Total submitted requests</p>
+                </div>
+            </div>
+        </div>
 
-<section>
-    <h2>Recent Activity</h2>
-    <p>No recent activity.</p>
-</section>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h2 class="fw-bold">{{ in_progress_count|default:0 }}</h2>
+                    <p class="text-muted mb-0">Requests being processed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Resolved</h6>
+                    <h2 class="fw-bold">{{ resolved_count|default:0 }}</h2>
+                    <p class="text-muted mb-0">Successfully resolved requests</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Tickets -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Tickets</h5>
+            <a href="{% url 'ticket_list' %}" class="text-decoration-none">
+                View all
+            </a>
+        </div>
+
+        <div class="card-body">
+
+            {% if recent_tickets %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for ticket in recent_tickets %}
+                                <tr>
+                                    <td>{{ ticket.title }}</td>
+                                    <td>{{ ticket.category.name }}</td>
+
+                                    <td>
+                                        {{ ticket.get_status_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.get_priority_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.created_at|date:"d.m.Y" }}
+                                    </td>
+
+                                    <td>
+                                        <a href="{% url 'ticket_detail' ticket.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="text-center py-4">
+                    <h6>No tickets yet</h6>
+                    <p class="text-muted">
+                        You haven't created any support requests.
+                    </p>
+                    <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+                        Create your first ticket
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section>
+        <h4 class="mb-3">Quick Actions</h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <a href="{% url 'ticket_create' %}"
+                   class="card shadow-sm text-decoration-none text-dark h-100">
+                    <div class="card-body">
+                        <h5>Create a Request</h5>
+                        <p class="text-muted mb-0">
+                            Submit a new IT support request.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{% url 'ticket_list' %}"
+                   class="card shadow-sm text-decoration-none text-dark h-100">
+                    <div class="card-body">
+                        <h5>View All Tickets</h5>
+                        <p class="text-muted mb-0">
+                            Browse and track your requests.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="/admin/"
+                   class="card shadow-sm text-decoration-none text-dark h-100">
+                    <div class="card-body">
+                        <h5>Administration</h5>
+                        <p class="text-muted mb-0">
+                            Open the Django administration panel.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+</div>
 
 {% endblock %}

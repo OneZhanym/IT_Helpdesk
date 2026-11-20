@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ ticket.title }} | IT Helpdesk{% endblock %}
+
+{% block content %}
+    <h1>{{ ticket.title }}</h1>
+
+    <p><strong>Description:</strong> {{ ticket.description }}</p>
+    <p><strong>Category:</strong> {{ ticket.category }}</p>
+    <p><strong>Status:</strong> {{ ticket.get_status_display }}</p>
+    <p><strong>Priority:</strong> {{ ticket.get_priority_display }}</p>
+    <p><strong>Created by:</strong> {{ ticket.created_by }}</p>
+    <p><strong>Assigned to:</strong> {{ ticket.assigned_to|default:"Not assigned" }}</p>
+    <p><strong>Created at:</strong> {{ ticket.created_at|date:"d.m.Y H:i" }}</p>
+
+    <h2>Comments</h2>
+
+    {% for comment in ticket.comments.all %}
+        <article>
+            <p>{{ comment.message }}</p>
+            <small>
+                {{ comment.author }} |
+                {{ comment.created_at|date:"d.m.Y H:i" }}
+            </small>
+        </article>
+    {% empty %}
+        <p>No comments yet.</p>
+    {% endfor %}
+
+    {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
+    <a href="{% url 'ticket_delete' ticket.pk %}"
+       class="btn btn-danger">
+        Delete Ticket
+    </a>
+{% endif %}
+    <a href="{% url 'ticket_list' %}">Back to tickets</a>
+{% endblock %}

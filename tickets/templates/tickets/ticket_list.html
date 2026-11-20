@@ -1,0 +1,129 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Tickets | IT Helpdesk{% endblock %}
+
+{% block content %}
+
+<h1>All Tickets</h1>
+
+<!-- Search and Filters -->
+<form method="GET">
+
+    <input
+        type="text"
+        name="q"
+        placeholder="Search tickets..."
+        value="{{ query }}"
+    >
+
+    <select name="status">
+        <option value="">All statuses</option>
+
+        {% for value, label in status_choices %}
+            <option value="{{ value }}"
+                {% if selected_status == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="priority">
+        <option value="">All priorities</option>
+
+        {% for value, label in priority_choices %}
+            <option value="{{ value }}"
+                {% if selected_priority == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Apply</button>
+
+    <a href="{% url 'ticket_list' %}">Reset</a>
+
+</form>
+
+<hr>
+
+<!-- Tickets List -->
+
+{% for ticket in tickets %}
+
+    <article>
+
+        <h2>
+            <a href="{% url 'ticket_detail' ticket.pk %}">
+                {{ ticket.title }}
+            </a>
+        </h2>
+
+        <p>{{ ticket.description|truncatewords:20 }}</p>
+
+        <p>
+            <strong>Status:</strong>
+            {{ ticket.get_status_display }}
+        </p>
+
+        <p>
+            <strong>Priority:</strong>
+            {{ ticket.get_priority_display }}
+        </p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ ticket.category }}
+        </p>
+
+        <p>
+            <strong>Created:</strong>
+            {{ ticket.created_at|date:"d.m.Y H:i" }}
+        </p>
+
+    </article>
+
+    <hr>
+
+{% empty %}
+
+    <p>No tickets found.</p>
+
+{% endfor %}
+
+<!-- Pagination -->
+
+{% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page=1">
+                First
+            </a>
+
+            <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                Last
+            </a>
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
