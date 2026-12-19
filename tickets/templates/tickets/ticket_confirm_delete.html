@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Delete Ticket | IT Helpdesk{% endblock %}
@@ -10,7 +9,13 @@
 
         <p>Are you sure you want to delete this ticket?</p>
 
-        <h3>{{ ticket.title }}</h3>
+        <div class="detail-item">
+            <span class="detail-label">Ticket #{{ ticket.pk }}</span>
+            <h3>{{ ticket.title }}</h3>
+            <p class="text-muted">
+                Category: {{ ticket.category }} &middot; Status: {{ ticket.get_status_display }}
+            </p>
+        </div>
 
         <p class="text-muted">
             This action cannot be undone.
@@ -19,14 +24,15 @@
         <form method="POST">
             {% csrf_token %}
 
-            <button type="submit" class="btn btn-danger">
-                Confirm Delete
-            </button>
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-danger">
+                    Confirm Delete
+                </button>
 
-            <a href="{% url 'ticket_detail' ticket.pk %}"
-               class="btn btn-secondary">
-                Cancel
-            </a>
+                <a href="{% url 'ticket_detail' ticket.pk %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
         </form>
     </div>
 </div>

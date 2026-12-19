@@ -1,13 +1,11 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Tickets | IT Helpdesk{% endblock %}
 
 {% block content %}
-
 <div class="page-header">
     <div>
-        <h1>All Tickets</h1>
+        <h1>Tickets</h1>
         <p class="text-muted">Manage and track support requests.</p>
     </div>
 
@@ -21,7 +19,6 @@
     <h3>Search and Filters</h3>
 
     <form method="GET" class="filter-form">
-
         <input
             type="text"
             name="q"
@@ -31,10 +28,8 @@
 
         <select name="status">
             <option value="">All statuses</option>
-
             {% for value, label in status_choices %}
-                <option value="{{ value }}"
-                    {% if selected_status == value %}selected{% endif %}>
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
                     {{ label }}
                 </option>
             {% endfor %}
@@ -42,10 +37,8 @@
 
         <select name="priority">
             <option value="">All priorities</option>
-
             {% for value, label in priority_choices %}
-                <option value="{{ value }}"
-                    {% if selected_priority == value %}selected{% endif %}>
+                <option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>
                     {{ label }}
                 </option>
             {% endfor %}
@@ -58,21 +51,19 @@
         <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
             Reset
         </a>
-
     </form>
 </div>
 
 <!-- Tickets Table -->
 <div class="card">
-    <div class="card-header">
+    <div class="card-header card-header-inline">
         <h3>Support Requests</h3>
-        <p class="text-muted">
-            Found {{ page_obj.paginator.count }} tickets
-        </p>
+        <span class="text-muted">
+            Found {{ page_obj.paginator.count }} ticket{{ page_obj.paginator.count|pluralize }}
+        </span>
     </div>
 
-    {% if page_obj %}
-
+    {% if page_obj.object_list %}
         <div class="table-responsive">
             <table>
                 <thead>
@@ -80,6 +71,7 @@
                         <th>Ticket</th>
                         <th>Category</th>
                         <th>Created By</th>
+                        <th>Assigned To</th>
                         <th>Status</th>
                         <th>Priority</th>
                         <th>Created</th>
@@ -91,8 +83,8 @@
                     {% for ticket in page_obj %}
                         <tr>
                             <td>
-                                <a href="{% url 'ticket_detail' ticket.pk %}">
-                                    <strong>{{ ticket.title }}</strong>
+                                <a href="{% url 'ticket_detail' ticket.pk %}" class="link-strong">
+                                    #{{ ticket.pk }} &middot; {{ ticket.title }}
                                 </a>
                                 <br>
                                 <small class="text-muted">
@@ -103,6 +95,8 @@
                             <td>{{ ticket.category }}</td>
 
                             <td>{{ ticket.created_by.username }}</td>
+
+                            <td>{{ ticket.assigned_to.username|default:"Not assigned" }}</td>
 
                             <td>
                                 {% if ticket.status == 'NEW' %}
@@ -130,31 +124,27 @@
                                 {% endif %}
                             </td>
 
-                            <td>
-                                {{ ticket.created_at|date:"d.m.Y H:i" }}
-                            </td>
+                            <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
 
                             <td>
-                                <a href="{% url 'ticket_detail' ticket.pk %}"
-                                   class="btn btn-primary btn-sm">
-                                    View
-                                </a>
-
-                                {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
-                                    <a href="{% url 'ticket_delete' ticket.pk %}"
-                                       class="btn btn-danger btn-sm">
-                                        Delete
+                                <div class="action-buttons">
+                                    <a href="{% url 'ticket_detail' ticket.pk %}" class="btn btn-primary btn-sm">
+                                        View
                                     </a>
-                                {% endif %}
+
+                                    {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user == ticket.created_by and ticket.status == 'NEW' %}
+                                        <a href="{% url 'ticket_delete' ticket.pk %}" class="btn btn-danger btn-sm">
+                                            Delete
+                                        </a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-
     {% else %}
-
         <div class="empty-state">
             <h3>No tickets found</h3>
             <p>Try changing your search or filters.</p>
@@ -163,42 +153,33 @@
                 Create a Ticket
             </a>
         </div>
-
     {% endif %}
 </div>
 
 <!-- Pagination -->
 {% if page_obj.paginator.num_pages > 1 %}
-
     <div class="pagination">
-
         {% if page_obj.has_previous %}
             <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page=1">
                 First
             </a>
-
             <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.previous_page_number }}">
                 Previous
             </a>
         {% endif %}
 
         <span>
-            Page {{ page_obj.number }}
-            of {{ page_obj.paginator.num_pages }}
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
         </span>
 
         {% if page_obj.has_next %}
             <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.next_page_number }}">
                 Next
             </a>
-
             <a href="?q={{ query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&page={{ page_obj.paginator.num_pages }}">
                 Last
             </a>
         {% endif %}
-
     </div>
-
 {% endif %}
-
 {% endblock %}

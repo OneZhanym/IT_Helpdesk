@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -13,7 +12,7 @@
 </head>
 
 <body>
-
+{% if request.user.is_authenticated %}
     <div class="app-layout">
 
         <aside class="sidebar">
@@ -25,23 +24,29 @@
             <nav class="sidebar-nav">
                 <p class="nav-label">MAIN MENU</p>
 
-                <a href="{% url 'home' %}" class="nav-link">
-                    <span>⌂</span> Dashboard
+                <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <span>&#8962;</span> Dashboard
                 </a>
 
-                <a href="{% url 'ticket_list' %}" class="nav-link">
-                    <span>▤</span> Tickets
+                <a href="{% url 'ticket_list' %}" class="nav-link {% if request.resolver_match.url_name == 'ticket_list' or request.resolver_match.url_name == 'ticket_detail' or request.resolver_match.url_name == 'ticket_update' or request.resolver_match.url_name == 'ticket_delete' %}active{% endif %}">
+                    <span>&#9636;</span> Tickets
                 </a>
 
-                <a href="{% url 'ticket_create' %}" class="nav-link">
-                    <span>＋</span> Create Request
+                <a href="{% url 'ticket_create' %}" class="nav-link {% if request.resolver_match.url_name == 'ticket_create' %}active{% endif %}">
+                    <span>&#65291;</span> Create Request
                 </a>
 
-                <p class="nav-label">SYSTEM</p>
+                <a href="{% url 'notification_list' %}" class="nav-link {% if request.resolver_match.url_name == 'notification_list' %}active{% endif %}">
+                    <span>&#9826;</span> Notifications
+                    {% if unread_notifications_count %}
+                        <span class="nav-badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
 
                 {% if request.user.is_staff %}
+                    <p class="nav-label">SYSTEM</p>
                     <a href="/admin/" class="nav-link">
-                        <span>⚙</span> Administration
+                        <span>&#9881;</span> Administration
                     </a>
                 {% endif %}
             </nav>
@@ -63,24 +68,22 @@
             <header class="topbar">
                 <span>IT Support Management System</span>
 
-                {% if request.user.is_authenticated %}
-                    <div class="topbar-user">
-                        <span>{{ request.user.username }}</span>
+                <div class="topbar-user">
+                    <span>{{ request.user.username }}</span>
 
-                        <form method="POST" action="{% url 'logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-secondary btn-sm">
-                                Logout
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            Logout
                         </button>
-                        </form>
-                    </div>
-                {% endif %}
+                    </form>
+                </div>
             </header>
 
             <main class="main-content">
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert">
+                        <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'success' in message.tags %}alert-success{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -91,12 +94,36 @@
             </main>
 
             <footer class="footer">
-                IT Helpdesk System © 2026
+                IT Helpdesk System &copy; 2026
             </footer>
 
         </div>
 
     </div>
+{% else %}
+    <div class="auth-layout">
+        <div class="auth-brand">
+            <div class="brand-icon">IT</div>
+            <span>Helpdesk</span>
+        </div>
 
+        <main class="auth-main">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'success' in message.tags %}alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block auth_content %}
+            {% endblock %}
+        </main>
+
+        <footer class="footer">
+            IT Helpdesk System &copy; 2026
+        </footer>
+    </div>
+{% endif %}
 </body>
 </html>

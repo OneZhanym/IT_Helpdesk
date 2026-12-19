@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications | IT Helpdesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p class="text-muted">
+            {% if unread_count %}
+                You have {{ unread_count }} unread notification{{ unread_count|pluralize }}.
+            {% else %}
+                All caught up on your ticket updates.
+            {% endif %}
+        </p>
+    </div>
+
+    {% if unread_count %}
+        <form method="POST" action="{% url 'notification_read_all' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">
+                Mark all as read
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% for notification in notifications %}
+        <div class="notification-item {% if not notification.is_read %}notification-unread{% endif %}">
+            <div>
+                <strong>{{ notification.message }}</strong>
+
+                <p class="text-muted">
+                    Ticket:
+                    <a href="{% url 'ticket_detail' notification.ticket.pk %}" class="link-primary">
+                        #{{ notification.ticket.pk }} &ndash; {{ notification.ticket.title }}
+                    </a>
+                </p>
+
+                <small class="text-muted">
+                    {{ notification.created_at|date:"d.m.Y H:i" }}
+                </small>
+            </div>
+
+            {% if not notification.is_read %}
+                <form method="POST" action="{% url 'notification_read' notification.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        Mark as read
+                    </button>
+                </form>
+            {% else %}
+                <span class="badge status-closed">Read</span>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <h3>No notifications</h3>
+            <p>You are all caught up.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

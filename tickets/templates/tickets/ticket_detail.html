@@ -1,16 +1,13 @@
-
 {% extends 'base.html' %}
 
 {% block title %}{{ ticket.title }} | IT Helpdesk{% endblock %}
 
 {% block content %}
-
 <div class="page-header">
     <div>
         <h1>{{ ticket.title }}</h1>
         <p class="text-muted">
-            Ticket #{{ ticket.pk }} ·
-            Created {{ ticket.created_at|date:"d.m.Y H:i" }}
+            Ticket #{{ ticket.pk }} &middot; Created {{ ticket.created_at|date:"d.m.Y H:i" }}
         </p>
     </div>
 
@@ -21,7 +18,6 @@
 
 <!-- Ticket Information -->
 <div class="detail-grid">
-
     <section class="card">
         <h3>Ticket Information</h3>
 
@@ -37,7 +33,6 @@
 
         <div class="detail-item">
             <span class="detail-label">Status</span>
-
             {% if ticket.status == 'NEW' %}
                 <span class="badge status-new">New</span>
             {% elif ticket.status == 'IN_PROGRESS' %}
@@ -53,7 +48,6 @@
 
         <div class="detail-item">
             <span class="detail-label">Priority</span>
-
             {% if ticket.priority == 'LOW' %}
                 <span class="priority-low">Low</span>
             {% elif ticket.priority == 'MEDIUM' %}
@@ -76,9 +70,7 @@
 
         <div class="detail-item">
             <span class="detail-label">Assigned To</span>
-            <strong>
-                {{ ticket.assigned_to.username|default:"Not assigned" }}
-            </strong>
+            <strong>{{ ticket.assigned_to.username|default:"Not assigned" }}</strong>
         </div>
 
         <div class="detail-item">
@@ -91,7 +83,6 @@
             <strong>{{ ticket.updated_at|date:"d.m.Y H:i" }}</strong>
         </div>
     </section>
-
 </div>
 
 <!-- Ticket Actions -->
@@ -99,15 +90,14 @@
     <h3>Actions</h3>
 
     <div class="action-buttons">
-        {% if request.user.is_superuser or request.user.role == 'ADMIN' or ticket.assigned_to == request.user %}
-            <a href="{% url 'ticket_update' ticket.pk %}"
-            class="btn btn-primary">
-            Update Ticket
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'TECHNICIAN' and ticket.assigned_to_id == request.user.id %}
+            <a href="{% url 'ticket_update' ticket.pk %}" class="btn btn-primary">
+                Update Ticket
             </a>
         {% endif %}
-        {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
-            <a href="{% url 'ticket_delete' ticket.pk %}"
-               class="btn btn-danger">
+
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user == ticket.created_by and ticket.status == 'NEW' %}
+            <a href="{% url 'ticket_delete' ticket.pk %}" class="btn btn-danger">
                 Delete Ticket
             </a>
         {% endif %}
@@ -115,7 +105,6 @@
         <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
             Back to Tickets
         </a>
-
     </div>
 </div>
 
@@ -123,64 +112,83 @@
 <section class="card">
     <div class="card-header">
         <h3>Comments</h3>
-        <p class="text-muted">
-            Discussion and updates related to this ticket.
-        </p>
+        <p class="text-muted">Discussion and updates related to this ticket.</p>
     </div>
 
-<div class="card mt-4">
-    <div class="card-header">
-        <h2>Discussion</h2>
-    </div>
-
-    <div class="card-body">
-        {% for comment in ticket.comments.all %}
-            <div class="comment">
-                <div class="comment-header">
-                    <strong>{{ comment.author.username }}</strong>
-                    <small class="text-muted">
-                        {{ comment.created_at|date:"d.m.Y H:i" }}
-                    </small>
-                </div>
-
-                <p>{{ comment.message|linebreaksbr }}</p>
+    {% for comment in ticket.comments.all %}
+        <div class="comment">
+            <div class="comment-header">
+                <strong>{{ comment.author.username }}</strong>
+                <small class="text-muted">
+                    {{ comment.created_at|date:"d.m.Y H:i" }}
+                </small>
             </div>
-        {% empty %}
-            <div class="empty-state">
-                <p>No comments yet.</p>
-            </div>
+            <p>{{ comment.message|linebreaksbr }}</p>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p>No comments yet.</p>
+        </div>
+    {% endfor %}
+
+    <form method="POST" action="{% url 'comment_create' ticket.pk %}" class="comment-form">
+        {% csrf_token %}
+
+        {% for error in form.non_field_errors %}
+            <p class="text-danger">{{ error }}</p>
         {% endfor %}
-    </div>
-</div>
 
-<div class="card mt-4">
-    <div class="card-header">
-        <h2>Add a Comment</h2>
-    </div>
+        <div class="form-group">
+            <label for="{{ form.message.id_for_label }}">Add a Comment</label>
+            {{ form.message }}
 
-    <div class="card-body">
-        <form method="POST"
-              action="{% url 'comment_create' ticket.pk %}">
-            {% csrf_token %}
+            {% for error in form.message.errors %}
+                <p class="text-danger">{{ error }}</p>
+            {% endfor %}
+        </div>
 
-            <div class="form-group">
-                <label for="{{ form.message.id_for_label }}">
-                    Your message
-                </label>
-
-                {{ form.message }}
-
-                {% for error in form.message.errors %}
-                    <p class="text-danger">{{ error }}</p>
-                {% endfor %}
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Send Comment
-            </button>
-        </form>
-    </div>
-</div>
+        <button type="submit" class="btn btn-primary">
+            Send Comment
+        </button>
+    </form>
 </section>
 
+<!-- Ticket History -->
+<section class="card">
+    <div class="card-header">
+        <h3>Ticket History</h3>
+        <p class="text-muted">Automatic log of changes and activity on this ticket.</p>
+    </div>
+
+    {% if ticket.history.all %}
+        <div class="table-responsive">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Old</th>
+                        <th>New</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in ticket.history.all %}
+                        <tr>
+                            <td><strong>{{ entry.actor.username|default:"System" }}</strong></td>
+                            <td>{{ entry.action }}</td>
+                            <td class="text-muted">{{ entry.old_value|default:"—" }}</td>
+                            <td>{{ entry.new_value|default:"—" }}</td>
+                            <td class="text-muted">{{ entry.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No history available yet.</p>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}
