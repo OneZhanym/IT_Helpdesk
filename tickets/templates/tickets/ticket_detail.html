@@ -1,37 +1,149 @@
+
 {% extends 'base.html' %}
 
 {% block title %}{{ ticket.title }} | IT Helpdesk{% endblock %}
 
 {% block content %}
-    <h1>{{ ticket.title }}</h1>
 
-    <p><strong>Description:</strong> {{ ticket.description }}</p>
-    <p><strong>Category:</strong> {{ ticket.category }}</p>
-    <p><strong>Status:</strong> {{ ticket.get_status_display }}</p>
-    <p><strong>Priority:</strong> {{ ticket.get_priority_display }}</p>
-    <p><strong>Created by:</strong> {{ ticket.created_by }}</p>
-    <p><strong>Assigned to:</strong> {{ ticket.assigned_to|default:"Not assigned" }}</p>
-    <p><strong>Created at:</strong> {{ ticket.created_at|date:"d.m.Y H:i" }}</p>
+<div class="page-header">
+    <div>
+        <h1>{{ ticket.title }}</h1>
+        <p class="text-muted">
+            Ticket #{{ ticket.pk }} ·
+            Created {{ ticket.created_at|date:"d.m.Y H:i" }}
+        </p>
+    </div>
 
-    <h2>Comments</h2>
+    <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
+        Back to Tickets
+    </a>
+</div>
+
+<!-- Ticket Information -->
+<div class="detail-grid">
+
+    <section class="card">
+        <h3>Ticket Information</h3>
+
+        <div class="detail-item">
+            <span class="detail-label">Description</span>
+            <p>{{ ticket.description|linebreaksbr }}</p>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Category</span>
+            <strong>{{ ticket.category }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Status</span>
+
+            {% if ticket.status == 'NEW' %}
+                <span class="badge status-new">New</span>
+            {% elif ticket.status == 'IN_PROGRESS' %}
+                <span class="badge status-in-progress">In Progress</span>
+            {% elif ticket.status == 'WAITING' %}
+                <span class="badge status-waiting">Waiting</span>
+            {% elif ticket.status == 'RESOLVED' %}
+                <span class="badge status-resolved">Resolved</span>
+            {% elif ticket.status == 'CLOSED' %}
+                <span class="badge status-closed">Closed</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Priority</span>
+
+            {% if ticket.priority == 'LOW' %}
+                <span class="priority-low">Low</span>
+            {% elif ticket.priority == 'MEDIUM' %}
+                <span class="priority-medium">Medium</span>
+            {% elif ticket.priority == 'HIGH' %}
+                <span class="priority-high">High</span>
+            {% elif ticket.priority == 'URGENT' %}
+                <span class="priority-urgent">Urgent</span>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>People and Timeline</h3>
+
+        <div class="detail-item">
+            <span class="detail-label">Created By</span>
+            <strong>{{ ticket.created_by.username }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Assigned To</span>
+            <strong>
+                {{ ticket.assigned_to.username|default:"Not assigned" }}
+            </strong>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Created At</span>
+            <strong>{{ ticket.created_at|date:"d.m.Y H:i" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Last Updated</span>
+            <strong>{{ ticket.updated_at|date:"d.m.Y H:i" }}</strong>
+        </div>
+    </section>
+
+</div>
+
+<!-- Ticket Actions -->
+<div class="card">
+    <h3>Actions</h3>
+
+    <div class="action-buttons">
+
+        {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
+            <a href="{% url 'ticket_delete' ticket.pk %}"
+               class="btn btn-danger">
+                Delete Ticket
+            </a>
+        {% endif %}
+
+        <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
+            Back to Tickets
+        </a>
+
+    </div>
+</div>
+
+<!-- Comments -->
+<section class="card">
+    <div class="card-header">
+        <h3>Comments</h3>
+        <p class="text-muted">
+            Discussion and updates related to this ticket.
+        </p>
+    </div>
 
     {% for comment in ticket.comments.all %}
-        <article>
-            <p>{{ comment.message }}</p>
-            <small>
-                {{ comment.author }} |
-                {{ comment.created_at|date:"d.m.Y H:i" }}
-            </small>
-        </article>
-    {% empty %}
-        <p>No comments yet.</p>
-    {% endfor %}
 
-    {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
-    <a href="{% url 'ticket_delete' ticket.pk %}"
-       class="btn btn-danger">
-        Delete Ticket
-    </a>
-{% endif %}
-    <a href="{% url 'ticket_list' %}">Back to tickets</a>
+        <article class="comment">
+            <div class="comment-header">
+                <strong>{{ comment.author.username }}</strong>
+
+                <small class="text-muted">
+                    {{ comment.created_at|date:"d.m.Y H:i" }}
+                </small>
+            </div>
+
+            <p>{{ comment.message|linebreaksbr }}</p>
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <p>No comments yet.</p>
+        </div>
+
+    {% endfor %}
+</section>
+
 {% endblock %}

@@ -5,94 +5,169 @@
 
 {% block content %}
 
-<h1>All Tickets</h1>
+<div class="page-header">
+    <div>
+        <h1>All Tickets</h1>
+        <p class="text-muted">Manage and track support requests.</p>
+    </div>
+
+    <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+        + Create Ticket
+    </a>
+</div>
 
 <!-- Search and Filters -->
-<form method="GET">
+<div class="card">
+    <h3>Search and Filters</h3>
 
-    <input
-        type="text"
-        name="q"
-        placeholder="Search tickets..."
-        value="{{ query }}"
-    >
+    <form method="GET" class="filter-form">
 
-    <select name="status">
-        <option value="">All statuses</option>
+        <input
+            type="text"
+            name="q"
+            placeholder="Search tickets..."
+            value="{{ query }}"
+        >
 
-        {% for value, label in status_choices %}
-            <option value="{{ value }}"
-                {% if selected_status == value %}selected{% endif %}>
-                {{ label }}
-            </option>
-        {% endfor %}
-    </select>
+        <select name="status">
+            <option value="">All statuses</option>
 
-    <select name="priority">
-        <option value="">All priorities</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
 
-        {% for value, label in priority_choices %}
-            <option value="{{ value }}"
-                {% if selected_priority == value %}selected{% endif %}>
-                {{ label }}
-            </option>
-        {% endfor %}
-    </select>
+        <select name="priority">
+            <option value="">All priorities</option>
 
-    <button type="submit">Apply</button>
+            {% for value, label in priority_choices %}
+                <option value="{{ value }}"
+                    {% if selected_priority == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
 
-    <a href="{% url 'ticket_list' %}">Reset</a>
+        <button type="submit" class="btn btn-primary">
+            Apply Filters
+        </button>
 
-</form>
+        <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
+            Reset
+        </a>
 
-<hr>
+    </form>
+</div>
 
-<!-- Tickets List -->
+<!-- Tickets Table -->
+<div class="card">
+    <div class="card-header">
+        <h3>Support Requests</h3>
+        <p class="text-muted">
+            Found {{ page_obj.paginator.count }} tickets
+        </p>
+    </div>
 
-{% for ticket in tickets %}
+    {% if page_obj %}
 
-    <article>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Category</th>
+                        <th>Created By</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-        <h2>
-            <a href="{% url 'ticket_detail' ticket.pk %}">
-                {{ ticket.title }}
+                <tbody>
+                    {% for ticket in page_obj %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'ticket_detail' ticket.pk %}">
+                                    <strong>{{ ticket.title }}</strong>
+                                </a>
+                                <br>
+                                <small class="text-muted">
+                                    {{ ticket.description|truncatewords:8 }}
+                                </small>
+                            </td>
+
+                            <td>{{ ticket.category }}</td>
+
+                            <td>{{ ticket.created_by.username }}</td>
+
+                            <td>
+                                {% if ticket.status == 'NEW' %}
+                                    <span class="badge status-new">New</span>
+                                {% elif ticket.status == 'IN_PROGRESS' %}
+                                    <span class="badge status-in-progress">In Progress</span>
+                                {% elif ticket.status == 'WAITING' %}
+                                    <span class="badge status-waiting">Waiting</span>
+                                {% elif ticket.status == 'RESOLVED' %}
+                                    <span class="badge status-resolved">Resolved</span>
+                                {% elif ticket.status == 'CLOSED' %}
+                                    <span class="badge status-closed">Closed</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if ticket.priority == 'LOW' %}
+                                    <span class="priority-low">Low</span>
+                                {% elif ticket.priority == 'MEDIUM' %}
+                                    <span class="priority-medium">Medium</span>
+                                {% elif ticket.priority == 'HIGH' %}
+                                    <span class="priority-high">High</span>
+                                {% elif ticket.priority == 'URGENT' %}
+                                    <span class="priority-urgent">Urgent</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ ticket.created_at|date:"d.m.Y H:i" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'ticket_detail' ticket.pk %}"
+                                   class="btn btn-primary btn-sm">
+                                    View
+                                </a>
+
+                                {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
+                                    <a href="{% url 'ticket_delete' ticket.pk %}"
+                                       class="btn btn-danger btn-sm">
+                                        Delete
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>No tickets found</h3>
+            <p>Try changing your search or filters.</p>
+
+            <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+                Create a Ticket
             </a>
-        </h2>
+        </div>
 
-        <p>{{ ticket.description|truncatewords:20 }}</p>
-
-        <p>
-            <strong>Status:</strong>
-            {{ ticket.get_status_display }}
-        </p>
-
-        <p>
-            <strong>Priority:</strong>
-            {{ ticket.get_priority_display }}
-        </p>
-
-        <p>
-            <strong>Category:</strong>
-            {{ ticket.category }}
-        </p>
-
-        <p>
-            <strong>Created:</strong>
-            {{ ticket.created_at|date:"d.m.Y H:i" }}
-        </p>
-
-    </article>
-
-    <hr>
-
-{% empty %}
-
-    <p>No tickets found.</p>
-
-{% endfor %}
+    {% endif %}
+</div>
 
 <!-- Pagination -->
-
 {% if page_obj.paginator.num_pages > 1 %}
 
     <div class="pagination">
