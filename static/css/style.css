@@ -636,3 +636,33 @@ tbody tr:hover {
     width: 100%;
     margin-top: 10px;
 }
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.topbar-user form {
+    margin: 0;
+}
+.auth-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-link a {
+    color: #3978f6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
+}
+
+.auth-card .text-danger {
+    font-size: 13px;
+    margin-top: 5px;
+}

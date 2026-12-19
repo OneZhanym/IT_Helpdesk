@@ -3,8 +3,12 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from tickets.models import Ticket
-from .forms import TicketForm
-
+from django.core.exceptions import PermissionDenied
+from .forms import (
+    TicketForm,
+    AdminTicketUpdateForm,
+    TechnicianTicketUpdateForm,
+)
 
 @login_required
 def home(request):
@@ -35,12 +39,15 @@ def home(request):
 
 @login_required
 def ticket_delete(request, pk):
-    ticket = get_object_or_404(
-        Ticket,
-        pk=pk,
-        created_by=request.user,
-        status=Ticket.Status.NEW
-    )
+    if request.user.is_superuser or request.user.role == 'ADMIN':
+        ticket = get_object_or_404(Ticket, pk=pk)
+    else:
+        ticket = get_object_or_404(
+            Ticket,
+            pk=pk,
+            created_by=request.user,
+            status=Ticket.Status.NEW
+        )
 
     if request.method == 'POST':
         ticket.delete()
@@ -52,38 +59,27 @@ def ticket_delete(request, pk):
         {'ticket': ticket}
     )
 
+@login_required
 def ticket_list(request):
-    tickets = Ticket.objects.select_related(
-        'category',
-        'created_by',
-        'assigned_to'
-    ).order_by('-created_at')
+    tickets = get_visible_tickets(request.user).order_by('-created_at')
 
-    #Search functionality
     query = request.GET.get('q', '')
-
     if query:
         tickets = tickets.filter(
             Q(title__icontains=query) |
-            Q(description__icontains=query) 
+            Q(description__icontains=query)
         )
 
-    #Filter by status
     selected_status = request.GET.get('status', '')
-
     if selected_status:
         tickets = tickets.filter(status=selected_status)
 
-    #Filter by priority
     selected_priority = request.GET.get('priority', '')
-
     if selected_priority:
         tickets = tickets.filter(priority=selected_priority)
 
-    #Pagination
     paginator = Paginator(tickets, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     context = {
         'page_obj': page_obj,
@@ -95,19 +91,14 @@ def ticket_list(request):
         'priority_choices': Ticket._meta.get_field('priority').choices,
     }
 
-    return render(
-        request,
-        'tickets/ticket_list.html',
-        context
-    )
+    return render(request, 'tickets/ticket_list.html', context)
 
+@login_required
 def ticket_detail(request, pk):
     ticket = get_object_or_404(
-        Ticket.objects.select_related(
-            'category',
-            'created_by',
-            'assigned_to'
-        ).prefetch_related('comments__author'),
+        get_visible_tickets(request.user).prefetch_related(
+            'comments__author'
+        ),
         pk=pk
     )
 
@@ -137,4 +128,62 @@ def ticket_create(request):
         request,
         'tickets/ticket_form.html',
         {'form': form}
+    )
+
+def get_visible_tickets(user):
+    """
+    Возвращает заявки, доступные текущему пользователю.
+    """
+
+    tickets = Ticket.objects.select_related(
+        'category',
+        'created_by',
+        'assigned_to'
+    )
+
+    if user.is_superuser or user.role == 'ADMIN':
+        return tickets
+
+    if user.role == 'TECHNICIAN':
+        return tickets.filter(assigned_to=user)
+
+    return tickets.filter(created_by=user)
+
+@login_required
+def ticket_update(request, pk):
+    ticket = get_object_or_404(Ticket, pk=pk)
+
+    is_admin = (
+        request.user.is_superuser
+        or request.user.role == 'ADMIN'
+    )
+
+    is_assigned_technician = (
+        request.user.role == 'TECHNICIAN'
+        and ticket.assigned_to_id == request.user.id
+    )
+
+    if is_admin:
+        form_class = AdminTicketUpdateForm
+    elif is_assigned_technician:
+        form_class = TechnicianTicketUpdateForm
+    else:
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = form_class(request.POST, instance=ticket)
+
+        if form.is_valid():
+            form.save()
+            return redirect('ticket_detail', pk=ticket.pk)
+    else:
+        form = form_class(instance=ticket)
+
+    return render(
+        request,
+        'tickets/ticket_update_form.html',
+        {
+            'form': form,
+            'ticket': ticket,
+        }
     )

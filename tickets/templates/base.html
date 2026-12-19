@@ -64,9 +64,16 @@
                 <span>IT Support Management System</span>
 
                 {% if request.user.is_authenticated %}
-                    <span class="topbar-user">
-                        {{ request.user.username }}
-                    </span>
+                    <div class="topbar-user">
+                        <span>{{ request.user.username }}</span>
+
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                Logout
+                        </button>
+                        </form>
+                    </div>
                 {% endif %}
             </header>
 

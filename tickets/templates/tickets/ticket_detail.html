@@ -99,7 +99,12 @@
     <h3>Actions</h3>
 
     <div class="action-buttons">
-
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' or ticket.assigned_to == request.user %}
+            <a href="{% url 'ticket_update' ticket.pk %}"
+            class="btn btn-primary">
+            Update Ticket
+            </a>
+        {% endif %}
         {% if request.user == ticket.created_by and ticket.status == 'NEW' %}
             <a href="{% url 'ticket_delete' ticket.pk %}"
                class="btn btn-danger">
