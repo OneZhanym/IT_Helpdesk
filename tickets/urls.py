@@ -8,4 +8,5 @@ urlpatterns = [
     path('tickets/<int:pk>/delete/', views.ticket_delete, name='ticket_delete'),
     path('tickets/create/', views.ticket_create, name='ticket_create'),
     path('tickets/<int:pk>/edit/', views.ticket_update, name='ticket_update'),
+    path('tickets/<int:pk>/comments/create/', views.comment_create, name='comment_create'),
 ]

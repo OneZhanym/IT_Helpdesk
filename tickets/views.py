@@ -8,7 +8,10 @@ from .forms import (
     TicketForm,
     AdminTicketUpdateForm,
     TechnicianTicketUpdateForm,
+    CommentForm,
 )
+from django.views.decorators.http import require_POST
+
 
 @login_required
 def home(request):
@@ -102,12 +105,16 @@ def ticket_detail(request, pk):
         pk=pk
     )
 
+    form = CommentForm()
+
     return render(
         request,
         'tickets/ticket_detail.html',
-        {'ticket': ticket}
+        {
+            'ticket': ticket,
+            'form': form,
+        }
     )
-
 
 @login_required
 def ticket_create(request):
@@ -185,5 +192,39 @@ def ticket_update(request, pk):
         {
             'form': form,
             'ticket': ticket,
+        }
+    )
+
+@login_required
+@require_POST
+def comment_create(request, pk):
+    ticket = get_object_or_404(
+        get_visible_tickets(request.user),
+        pk=pk
+    )
+
+    form = CommentForm(request.POST)
+
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.ticket = ticket
+        comment.author = request.user
+        comment.save()
+
+        return redirect('ticket_detail', pk=ticket.pk)
+
+    ticket = get_object_or_404(
+        get_visible_tickets(request.user).prefetch_related(
+            'comments__author'
+        ),
+        pk=pk
+    )
+
+    return render(
+        request,
+        'tickets/ticket_detail.html',
+        {
+            'ticket': ticket,
+            'form': form,
         }
     )

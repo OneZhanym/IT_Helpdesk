@@ -552,6 +552,11 @@ tbody tr:hover {
 .comment p {
     margin-bottom: 0;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-form {
+    margin-top: 20px;
 }
 
 /* PAGINATION */
@@ -666,3 +671,4 @@ tbody tr:hover {
     font-size: 13px;
     margin-top: 5px;
 }
+

@@ -128,27 +128,59 @@
         </p>
     </div>
 
-    {% for comment in ticket.comments.all %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h2>Discussion</h2>
+    </div>
 
-        <article class="comment">
-            <div class="comment-header">
-                <strong>{{ comment.author.username }}</strong>
+    <div class="card-body">
+        {% for comment in ticket.comments.all %}
+            <div class="comment">
+                <div class="comment-header">
+                    <strong>{{ comment.author.username }}</strong>
+                    <small class="text-muted">
+                        {{ comment.created_at|date:"d.m.Y H:i" }}
+                    </small>
+                </div>
 
-                <small class="text-muted">
-                    {{ comment.created_at|date:"d.m.Y H:i" }}
-                </small>
+                <p>{{ comment.message|linebreaksbr }}</p>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p>No comments yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h2>Add a Comment</h2>
+    </div>
+
+    <div class="card-body">
+        <form method="POST"
+              action="{% url 'comment_create' ticket.pk %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.message.id_for_label }}">
+                    Your message
+                </label>
+
+                {{ form.message }}
+
+                {% for error in form.message.errors %}
+                    <p class="text-danger">{{ error }}</p>
+                {% endfor %}
             </div>
 
-            <p>{{ comment.message|linebreaksbr }}</p>
-        </article>
-
-    {% empty %}
-
-        <div class="empty-state">
-            <p>No comments yet.</p>
-        </div>
-
-    {% endfor %}
+            <button type="submit" class="btn btn-primary">
+                Send Comment
+            </button>
+        </form>
+    </div>
+</div>
 </section>
 
 {% endblock %}
