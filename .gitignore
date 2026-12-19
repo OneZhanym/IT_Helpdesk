@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Django local database & media/static build
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
+*.sqlite3
+staticfiles/
+media/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & testing
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary Office lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
