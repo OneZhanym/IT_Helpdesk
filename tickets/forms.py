@@ -30,6 +30,7 @@ class TicketForm(forms.ModelForm):
                 'class': 'form-select',
             }),
         }
+        
 class AdminTicketUpdateForm(forms.ModelForm):
     assigned_to = forms.ModelChoiceField(
         queryset=User.objects.filter(
@@ -38,21 +39,15 @@ class AdminTicketUpdateForm(forms.ModelForm):
         ),
         required=False,
         empty_label='Not assigned',
-        widget=forms.Select(attrs={
-            'class': 'form-select'
-        })
+        widget=forms.Select(attrs={'class': 'form-select'})
     )
 
     class Meta:
         model = Ticket
         fields = ['assigned_to', 'status', 'priority']
         widgets = {
-            'status': forms.Select(attrs={
-                'class': 'form-select'
-            }),
-            'priority': forms.Select(attrs={
-                'class': 'form-select'
-            }),
+            'status': forms.Select(attrs={'class': 'form-select'}),
+            'priority': forms.Select(attrs={'class': 'form-select'}),
         }
 
 
@@ -61,10 +56,9 @@ class TechnicianTicketUpdateForm(forms.ModelForm):
         model = Ticket
         fields = ['status']
         widgets = {
-            'status': forms.Select(attrs={
-                'class': 'form-select'
-            }),
+            'status': forms.Select(attrs={'class': 'form-select'}),
         }
+
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment

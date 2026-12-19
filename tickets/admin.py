@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from tickets.models import Category, Ticket, Comment
+from tickets.models import Category, Ticket, Comment, TicketHistory, Notification
 
 # Register your models here.
 @admin.register(Category)
@@ -62,10 +62,61 @@ class CommentAdmin(admin.ModelAdmin):
     search_fields = (
         'message',
         'author__username',
-        'ticket_title',
+        'ticket__title',
     )
 
     readonly_fields = (
         'created_at',
         'updated_at',
     )
+
+
+@admin.register(TicketHistory)
+class TicketHistoryAdmin(admin.ModelAdmin):
+    list_display = (
+        'ticket',
+        'actor',
+        'action',
+        'old_value',
+        'new_value',
+        'created_at',
+    )
+
+    list_filter = (
+        'action',
+        'created_at',
+    )
+
+    search_fields = (
+        'ticket__title',
+        'actor__username',
+        'action',
+        'old_value',
+        'new_value',
+    )
+
+    readonly_fields = ('created_at',)
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = (
+        'recipient',
+        'ticket',
+        'message',
+        'is_read',
+        'created_at',
+    )
+
+    list_filter = (
+        'is_read',
+        'created_at',
+    )
+
+    search_fields = (
+        'recipient__username',
+        'ticket__title',
+        'message',
+    )
+
+    readonly_fields = ('created_at',)

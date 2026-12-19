@@ -10,16 +10,8 @@ class Category(models.Model):
         verbose_name = 'Category'
         verbose_name_plural = 'Categories'
 
-    description = models.TextField(
-        blank=True
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
     def __str__(self):
-            return self.name
+        return self.name
 
 class Ticket(models.Model):
 
@@ -86,27 +78,80 @@ class Ticket(models.Model):
         return self.title
 
 class Comment(models.Model):
-        ticket = models.ForeignKey(
-            Ticket,
-            on_delete=models.CASCADE,
-            related_name='comments'
-         )
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
 
-        author = models.ForeignKey(
-            settings.AUTH_USER_MODEL,
-            on_delete=models.CASCADE,
-            related_name='comments'
-         )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
 
-        message = models.TextField()
+    message = models.TextField()
 
-        created_at = models.DateTimeField(
-            auto_now_add=True
-         )
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
-        updated_at = models.DateTimeField(
-            auto_now=True
-         )
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
-        def __str__(self):
-            return f"Comment by {self.author} on {self.ticket}"
+    def __str__(self):
+        return f"Comment by {self.author} on {self.ticket}"
+
+class TicketHistory(models.Model):
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name='history'
+    )
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='ticket_history'
+    )
+
+    action = models.CharField(max_length=100)
+    old_value = models.TextField(blank=True)
+    new_value = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Ticket History'
+        verbose_name_plural = 'Ticket History'
+
+    def __str__(self):
+        return f'{self.ticket.title}: {self.action}'
+
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notifications'
+    )
+
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name='notifications'
+    )
+
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Notification'
+        verbose_name_plural = 'Notifications'
+
+    def __str__(self):
+        return f'{self.recipient.username}: {self.message}'
